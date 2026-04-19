@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Malshooter!</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" type="image/png" href="assets/images/virus.png" />
+
+<!-- Preload critical assets -->
+<link rel="preload" as="script" href="assets/vendor/mediapipe/hands.js" />
+<link rel="preload" as="script" href="assets/vendor/mediapipe/camera_utils.js" />
+<link rel="preload" as="image" href="assets/images/story1.png" />
+<link rel="preload" as="image" href="assets/images/system-core.png" />
+<link rel="preload" as="image" href="assets/images/bg-motherboard.png" />
+<link rel="preload" as="image" href="assets/images/crosshair.png" />
+<link rel="preload" as="audio" href="assets/sounds/story.mp3" />
+</head>
+<body>
+  <div id="app">
+    <video id="webcam" playsinline autoplay muted></video>
+    <canvas id="game"></canvas>
+
+    <!-- STORY BUTTON (homepage only) -->
+    <button id="btn-story" class="story-btn">STORY</button>
+
+    <!-- STORY SLIDESHOW -->
+    <div id="screen-story" class="screen">
+      <img id="story-image" class="story-image" alt="" />
+      <div id="story-caption" class="story-caption">CLICK TO CONTINUE</div>
+    </div>
+    <audio id="story-audio" src="assets/sounds/story.mp3" loop preload="auto"></audio>
+
+    <!-- START SCREEN -->
+    <div id="screen-start" class="screen active">
+      <h1 class="title">Malshooter</h1>
+      <p class="subtitle">"Your firewall is done protecting you. Clean it yourself."</p>
+      <div class="controls">
+        <div><span class="gesture">🖐 OPEN PALM</span> to aim</div>
+        <div><span class="gesture">✊ CLOSED FIST</span> to shoot</div>
+      </div>
+      <button id="btn-start" class="big-btn">START SCAN</button>
+      <p class="footnote">Allow webcam access when prompted.</p>
+      <p class="footnote">Desktop only!</p>
+    </div>
+
+    <!-- CALIBRATION -->
+    <div id="screen-calibrate" class="screen">
+      <h2 id="calib-title">CALIBRATION</h2>
+      <p id="calib-status">Complete each step. The BEGIN button unlocks when all are confirmed.</p>
+
+      <div class="calib-grid">
+        <div class="calib-panel" id="panel-hand">
+          <div class="panel-head">
+            <span class="panel-badge">HAND INPUT</span>
+            <span class="panel-role">AIM + SHOOT</span>
+          </div>
+          <div class="panel-gesture idle" id="hand-gesture">NOT DETECTED</div>
+          <ul class="checklist">
+            <li data-key="handDetected">Show your <b>hand</b> to the camera</li>
+            <li data-key="palmSeen">Show <b>🖐 OPEN PALM</b> to aim</li>
+            <li data-key="fistSeen">Close into a <b>✊ FIST</b> to fire a test shot</li>
+            <li data-key="rapidFireSeen"><b>Hold</b> the fist for rapid-fire</li>
+          </ul>
+        </div>
+      </div>
+
+      <button id="btn-begin" class="big-btn" disabled>BEGIN ROUND</button>
+      <p class="hint">Either hand works. Aim over <b>BEGIN ROUND</b> and make a <b>✊ FIST</b> to click it.</p>
+    </div>
+
+    <!-- HUD (during game) -->
+    <div id="hud" class="screen">
+      <header id="hud-header">
+        <div class="hud-cell">
+          <span class="label">INTEGRITY</span>
+          <div class="bar"><div id="integrity-fill"></div></div>
+          <span id="integrity-value">100%</span>
+        </div>
+        <div class="hud-cell hud-score-cell">
+          <span class="label">SCORE</span>
+          <span id="score-value">0</span>
+        </div>
+      </header>
+      <div id="flavor-text"></div>
+      <div id="gesture-box" class="gesture-box none">
+        <span class="gb-label">HAND</span>
+        <span id="gb-value">—</span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="site-footer">
+      171k &middot; Malshooter &copy; 2026 &middot; UiTM Cyberheroes Club
+    </footer>
+
+    <!-- LOADING OVERLAY (shown while MediaPipe/camera initializes) -->
+    <div id="loading-overlay" class="overlay" hidden>
+      <div class="overlay-box">
+        <div class="loading-spinner"></div>
+        <div class="overlay-title">LOADING SCAN MODULE</div>
+        <div class="overlay-sub">Initializing hand tracking…</div>
+      </div>
+    </div>
+
+    <!-- CAMERA ERROR OVERLAY -->
+    <div id="error-overlay" class="overlay" hidden>
+      <div class="overlay-box">
+        <div class="overlay-title error">CAMERA ERROR</div>
+        <div id="error-message" class="overlay-sub">Could not access webcam.</div>
+        <button id="btn-retry" class="big-btn">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="screen-end" class="screen">
+      <h1 id="end-title">SCAN COMPLETE</h1>
+      <div class="stats">
+        <div>Score: <span id="end-score">0</span></div>
+        <div>False Positives: <span id="end-fp">0</span></div>
+        <div class="rank">Rank: <span id="end-rank">?</span></div>
+      </div>
+      <p id="end-flavor"></p>
+      <button id="btn-again" class="big-btn">RUN AGAIN</button>
+    </div>
+  </div>
+
+  <!-- Self-hosted MediaPipe with CDN fallback if local files are missing -->
+  <script src="assets/vendor/mediapipe/hands.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js';this.crossOrigin='anonymous';"></script>
+  <script src="assets/vendor/mediapipe/camera_utils.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js';this.crossOrigin='anonymous';"></script>
+  <script src="script.js"></script>
+</body>
+</html>
